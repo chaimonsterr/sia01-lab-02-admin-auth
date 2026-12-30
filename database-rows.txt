@@ -1,0 +1,110 @@
+Recorded 29 December 2026 (UTC times) on PHP 8.3.6 and MariaDB 10.11.14.
+Hashes are shortened and marked [redacted].
+
+--- Case 1: valid signup
+SQL: SELECT id, email, CONCAT(LEFT(password_hash, 7), '...[redacted]') AS password_hash, created_at FROM admins
++----+------------------------------+----------------------+---------------------+
+| id | email                        | password_hash        | created_at          |
++----+------------------------------+----------------------+---------------------+
+|  1 | registrar@university.example | $2y$10$...[redacted] | 2026-12-29 14:12:53 |
++----+------------------------------+----------------------+---------------------+
+
+--- Case 1: audit event
+SQL: SELECT id, event, actor, detail FROM audit_log ORDER BY id DESC LIMIT 1
++----+--------------+------------------------------+-----------------+
+| id | event        | actor                        | detail          |
++----+--------------+------------------------------+-----------------+
+|  1 | admin_signup | registrar@university.example | account created |
++----+--------------+------------------------------+-----------------+
+
+--- Case 2: still one admin
+SQL: SELECT COUNT(*) AS admins FROM admins
++--------+
+| admins |
++--------+
+|      1 |
++--------+
+
+--- Case 4: login event
+SQL: SELECT id, event, actor, detail FROM audit_log ORDER BY id DESC LIMIT 1
++----+---------------+------------------------------+-----------------+
+| id | event         | actor                        | detail          |
++----+---------------+------------------------------+-----------------+
+|  2 | login_success | registrar@university.example | session started |
++----+---------------+------------------------------+-----------------+
+
+--- FR-3: logout event
+SQL: SELECT id, event, actor, detail FROM audit_log ORDER BY id DESC LIMIT 1
++----+--------+------------------------------+---------------+
+| id | event  | actor                        | detail        |
++----+--------+------------------------------+---------------+
+|  3 | logout | registrar@university.example | session ended |
++----+--------+------------------------------+---------------+
+
+--- Case 5: failed login
+SQL: SELECT id, event, actor, detail FROM audit_log ORDER BY id DESC LIMIT 1
++----+---------------+------------------------------+---------------------------+
+| id | event         | actor                        | detail                    |
++----+---------------+------------------------------+---------------------------+
+|  4 | login_failure | registrar@university.example | invalid email or password |
++----+---------------+------------------------------+---------------------------+
+
+--- Case 8: one reset row
+SQL: SELECT id, admin_id, CONCAT(LEFT(token_hash, 8), '...[redacted]') AS token_hash, CHAR_LENGTH(token_hash) AS hash_length, created_at, expires_at, used_at FROM password_resets
++----+----------+-----------------------+-------------+---------------------+---------------------+---------+
+| id | admin_id | token_hash            | hash_length | created_at          | expires_at          | used_at |
++----+----------+-----------------------+-------------+---------------------+---------------------+---------+
+|  1 |        1 | bbfc4700...[redacted] |          64 | 2026-12-29 14:12:55 | 2026-12-29 14:42:55 | NULL    |
++----+----------+-----------------------+-------------+---------------------+---------------------+---------+
+
+--- Case 10: token marked used
+SQL: SELECT id, admin_id, CONCAT(LEFT(token_hash, 8), '...[redacted]') AS token_hash, CHAR_LENGTH(token_hash) AS hash_length, created_at, expires_at, used_at FROM password_resets
++----+----------+-----------------------+-------------+---------------------+---------------------+---------------------+
+| id | admin_id | token_hash            | hash_length | created_at          | expires_at          | used_at             |
++----+----------+-----------------------+-------------+---------------------+---------------------+---------------------+
+|  1 |        1 | bbfc4700...[redacted] |          64 | 2026-12-29 14:12:55 | 2026-12-29 14:42:55 | 2026-12-29 14:12:55 |
++----+----------+-----------------------+-------------+---------------------+---------------------+---------------------+
+
+--- Case 13: audit event
+SQL: SELECT id, event, actor, detail FROM audit_log ORDER BY id DESC LIMIT 1
++----+---------------+--------------------------+---------------------------+
+| id | event         | actor                    | detail                    |
++----+---------------+--------------------------+---------------------------+
+| 11 | login_failure | (not a university email) | invalid email or password |
++----+---------------+--------------------------+---------------------------+
+
+--- Rate limit
+SQL: SELECT event, COUNT(*) AS times FROM audit_log WHERE actor = 'dean@university.example' GROUP BY event
++---------------+-------+
+| event         | times |
++---------------+-------+
+| login_failure |     5 |
+| login_limited |     1 |
++---------------+-------+
+
+--- Whole audit log at the end
+SQL: SELECT id, event, actor, detail FROM audit_log ORDER BY id
++----+-----------------+------------------------------+--------------------------------------+
+| id | event           | actor                        | detail                               |
++----+-----------------+------------------------------+--------------------------------------+
+|  1 | admin_signup    | registrar@university.example | account created                      |
+|  2 | login_success   | registrar@university.example | session started                      |
+|  3 | logout          | registrar@university.example | session ended                        |
+|  4 | login_failure   | registrar@university.example | invalid email or password            |
+|  5 | login_failure   | nobody@university.example    | invalid email or password            |
+|  6 | reset_requested | registrar@university.example | one-time link generated              |
+|  7 | reset_requested | nobody@university.example    | no link generated                    |
+|  8 | reset_completed | registrar@university.example | password changed with one-time token |
+|  9 | login_success   | registrar@university.example | session started                      |
+| 10 | logout          | registrar@university.example | session ended                        |
+| 11 | login_failure   | (not a university email)     | invalid email or password            |
+| 12 | reset_requested | registrar@university.example | one-time link generated              |
+| 13 | login_failure   | dean@university.example      | invalid email or password            |
+| 14 | login_failure   | dean@university.example      | invalid email or password            |
+| 15 | login_failure   | dean@university.example      | invalid email or password            |
+| 16 | login_failure   | dean@university.example      | invalid email or password            |
+| 17 | login_failure   | dean@university.example      | invalid email or password            |
+| 18 | login_limited   | dean@university.example      | too many failed logins               |
+| 19 | login_success   | registrar@university.example | session started                      |
++----+-----------------+------------------------------+--------------------------------------+
+

@@ -1,0 +1,18 @@
+PASS email validation accepts the synthetic university domain
+PASS password policy requires 12 characters and a letter plus a digit
+PASS email normalisation trims and lowercases
+PASS signup stores a password hash and an audit event
+PASS duplicate signup is rejected and keeps one admin
+PASS invalid signup does not create an admin
+PASS valid login returns the admin and records success
+PASS wrong password and unknown email behave the same
+PASS reset token is stored as a hash with an expiry
+PASS unknown email gets no reset token
+PASS valid reset changes the password, marks the token used and records an audit event
+PASS a used reset token cannot be reused
+PASS a weak new password is rejected and the token stays unused
+PASS an expired reset token is rejected
+PASS a wrong reset token is rejected
+PASS audit log never contains passwords or raw reset tokens
+
+All 16 tests passed.

@@ -1,0 +1,10 @@
+PASS login limit starts after 5 failures
+PASS another address is not limited
+PASS failures older than 15 minutes do not count
+PASS a successful login clears the count
+PASS unknown address also reaches the reset limit
+PASS using one link closes the older link
+PASS text that is not an email is not logged
+PASS dummy hash has the same type and cost as a real hash
+
+All 8 of my tests passed.

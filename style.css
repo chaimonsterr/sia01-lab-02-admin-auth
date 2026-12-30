@@ -1,0 +1,50 @@
+:root { --ink: #1c2742; --muted: #56617a; --line: #cdd5e3; --bg: #eef1f7; --card: #ffffff; --gold: #f0b429; --bad: #9b2230; --ok: #1f6b45; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.55 "Trebuchet MS", "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+a { color: #2a4b9b; }
+h1 { margin: 0 0 0.6rem; font-size: 1.9rem; line-height: 1.2; }
+h2 { margin: 1.8rem 0 0.2rem; font-size: 1.2rem; }
+
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1.5rem; padding: 0.7rem 1.4rem; background: var(--ink); border-bottom: 5px solid var(--gold); }
+.top a, .link { color: #fff; }
+.brand { display: flex; align-items: center; gap: 0.8rem; font-size: 1.25rem; font-weight: 700; text-decoration: none; }
+.brand small { display: block; font-size: 0.8rem; font-weight: 400; color: #c3cce0; }
+.gate { width: 58px; height: 44px; fill: none; stroke: #fff; stroke-width: 5; }
+.gate .bar-line { stroke: var(--gold); stroke-width: 4; }
+.gate .lock { fill: var(--gold); stroke: var(--ink); stroke-width: 3; }
+nav { display: flex; align-items: center; gap: 1.2rem; }
+nav form { margin: 0; }
+button.link { background: none; border: 0; padding: 0; font: inherit; text-decoration: underline; cursor: pointer; }
+
+main { margin: 2.2rem auto; padding: 0 1.2rem; }
+main.narrow { max-width: 480px; }
+main.wide { max-width: 1080px; }
+.card { background: var(--card); border: 1px solid var(--line); border-top: 5px solid var(--ink); padding: 0.6rem 1.4rem 1.4rem; margin: 1rem 0; }
+label { display: block; margin: 1rem 0; font-weight: 700; }
+input { display: block; width: 100%; padding: 0.6rem 0.7rem; margin-top: 0.3rem; border: 1px solid #8a96ae; border-radius: 3px; font: inherit; }
+input:focus, button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
+.card button { width: 100%; padding: 0.7rem; background: var(--ink); color: #fff; border: 0; border-radius: 3px; font: inherit; font-weight: 700; cursor: pointer; }
+.card button:hover { background: #2d3d66; }
+.hint, .muted { color: var(--muted); font-size: 0.92rem; }
+.hint { display: block; font-weight: 400; margin-top: 0.3rem; }
+
+.flash { padding: 0.7rem 0.9rem; margin: 0.9rem 0; background: #e3e9f6; border: 1px solid #a9b8d8; border-radius: 3px; }
+.flash.success { background: #e0f1e7; border-color: #8cc2a3; }
+.flash.error { background: #fae5e7; border-color: #dba0a7; }
+.flash.teaching { background: #fff3d1; border-color: #e0bd62; }
+.flash ul { margin: 0; padding-left: 1.2rem; }
+
+.totals { display: flex; flex-wrap: wrap; gap: 0.6rem 2.6rem; margin: 1.4rem 0 0.2rem; }
+.totals div { display: flex; flex-direction: column-reverse; }
+.totals dt { color: var(--muted); }
+.totals dd { margin: 0; font-size: 2.2rem; font-weight: 700; line-height: 1.1; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: var(--card); font-size: 0.92rem; }
+th, td { border: 1px solid var(--line); padding: 0.5rem 0.7rem; text-align: left; vertical-align: top; }
+th { background: #dfe5f0; }
+.time { white-space: nowrap; }
+.tag { font-weight: 700; }
+.tag.ok { color: var(--ok); }
+.tag.bad { color: var(--bad); }
+code { color: var(--muted); font-size: 0.82rem; }
+footer { text-align: center; color: var(--muted); padding: 1rem; font-size: 0.85rem; }
